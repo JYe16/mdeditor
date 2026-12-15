@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - macOS and Windows: **Markdown cheat sheet**. Help ▸ Markdown Cheat Sheet (`⌘/` on macOS, `F1` on Windows) opens a
   searchable reference in its own window. Every syntax the preview renders is there with its source (with a Copy

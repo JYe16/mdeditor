@@ -91,6 +91,12 @@ xattr -dr com.apple.quarantine /Applications/MDEditor.app
 - 增量渲染：只重建改动的块，不闪烁，图片也不会重新加载
 - 在预览里双击某个词，编辑器会跳到它的 Markdown 源码并选中：只在必要时才滚动，预览保持不动
 
+**Markdown 速查表**
+- 帮助 ▸ Markdown 速查表（macOS `⌘/`，Windows `F1`）在独立窗口中打开可搜索的参考：预览支持的每一种语法，都附带可复制的源码和旁边的渲染效果
+- 搜索既匹配中英文名称，也匹配语法本身：输入 `| --- |`、`` ``` ``、`- [ ]` 或 `$$`，就能找到表格、代码块、任务列表和公式
+- 还列出当前平台上 MDEditor 自己的快捷键、支持高亮的代码语言，以及尚未渲染的语法
+- 速查表离线可用，两个平台是同一个页面
+
 **文件与安全**
 - 仅编辑、分栏、仅预览三种视图
 - 打印和导出 PDF
@@ -122,6 +128,7 @@ xattr -dr com.apple.quarantine /Applications/MDEditor.app
 | 无序列表 | `⇧⌘8` | `Ctrl+Shift+L` |
 | 任务列表 | `⌥⌘T` | `Ctrl+Shift+T` |
 | 代码块 | `⌥⌘K` | `Ctrl+Shift+K` |
+| Markdown 速查表 | `⌘/` | `F1` |
 | 查找 | `⌘F` | `Ctrl+F` |
 | 替换 | `⌥⌘F` | `Ctrl+H` |
 | 打印 | `⌘P` | `Ctrl+P` |
