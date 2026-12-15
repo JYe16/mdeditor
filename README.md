@@ -94,7 +94,8 @@ Download `MDEditor-<version>-win-x64-setup.exe` (or `win-arm64`) from [Releases]
 **Markdown cheat sheet**
 - Help ▸ Markdown Cheat Sheet (`⌘/` on macOS, `F1` on Windows) opens a searchable reference in its own window: every syntax the preview renders, each with the source to copy and the rendered result next to it
 - Search matches names in English and Chinese, and the syntax itself: type `| --- |`, `` ``` ``, `- [ ]` or `$$` to find tables, code blocks, task lists and math
-- Also lists MDEditor's own shortcuts for the platform you are on, the code languages that get highlighting, and what is not rendered yet
+- About 200 entries in twelve sections: text, blocks, lists, links and images, code, tables, **HTML tricks** (coloured text, centred images, collapsible sections, `&nbsp;` indents, `<kbd>`, ruby), **math** (a TeX symbol and layout reference with matrices, cases, alignment, colour and classic formulas), copy-ready **templates** (README, changelog, meeting notes, bug report, PR, ADR, API doc), **common pitfalls** (why `**“粗体”**文本` is not bold, why a list needs a blank line, why `<details>` with Markdown inside falls apart), what is not rendered yet, and MDEditor's own shortcuts for the platform you are on
+- The test suite renders every example and checks the elements it promises, compiles every formula, and checks that every highlighted language exists
 - The reference works offline and is the same page on both platforms
 
 **Files and safety**

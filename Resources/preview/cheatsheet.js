@@ -88,6 +88,8 @@
   };
   const T = () => UI[lang];
   const tr = (pair) => (pair && (pair[lang] || pair.en)) || '';
+  /** An entry's Markdown: one string, or {en, zh} when the example itself is written in a language. */
+  const mdOf = (item) => (item.md && typeof item.md === 'object' ? (item.md[lang] || item.md.en) : item.md);
 
   // ---------------------------------------------------------------- small helpers
 
@@ -224,12 +226,34 @@
     return m ? { fm: m[1], body: md.slice(m[0].length) } : { fm: null, body: md };
   }
 
+  /**
+   * The preview renders and sanitizes the document one block at a time (app.js renderBlock), so an HTML element
+   * that spans several blocks, such as a <details> with blank lines inside, falls apart there. Do the same here so
+   * an example never shows something the real preview would not.
+   */
+  function renderBlocks(body) {
+    const out = document.createDocumentFragment();
+    for (const tok of parser.lexer(body)) {
+      if (tok.type === 'space') continue;
+      let html;
+      try { html = parser.parser([tok]); }
+      catch (e) { html = `<pre class="render-error">${escapeHtml((e && e.message) || e)}</pre>`; }
+      for (const n of Array.from(DOMPurify.sanitize(html, { RETURN_DOM_FRAGMENT: true }).childNodes)) {
+        if (n.nodeType === 1) out.append(n);
+        else if (n.nodeType === 3 && n.nodeValue.trim()) out.append(h('p', {}, n.nodeValue));
+      }
+    }
+    return out;
+  }
+
   function renderInto(el, source) {
     const { fm, body } = splitFrontMatter(source);
-    let html = fm !== null ? `<pre class="frontmatter"><code>${escapeHtml(fm)}</code></pre>` : '';
-    try { html += parser.parse(body); }
-    catch (e) { html += `<pre class="render-error">${escapeHtml((e && e.message) || e)}</pre>`; }
-    el.replaceChildren(DOMPurify.sanitize(html, { RETURN_DOM_FRAGMENT: true }));
+    const parts = [];
+    if (fm !== null) {
+      parts.push(DOMPurify.sanitize(`<pre class="frontmatter"><code>${escapeHtml(fm)}</code></pre>`, { RETURN_DOM_FRAGMENT: true }));
+    }
+    parts.push(renderBlocks(body));
+    el.replaceChildren(...parts);
 
     for (const bq of el.querySelectorAll(':scope > blockquote')) enhanceAlert(bq);
     for (const li of el.querySelectorAll('li')) {
@@ -312,7 +336,7 @@
       if (item.md) {
         const ins = h('span', { class: 'ins' });
         entry.source = ins;
-        entry.rawSource = item.md;
+        entry.rawSource = mdOf(item);
         card.append(ins);
       }
       const chords = keyChords(item);
@@ -339,10 +363,11 @@
 
     const source = h('pre', {}, h('code'));
     entry.source = source.firstChild;
-    entry.rawSource = item.md;
+    const md = mdOf(item);
+    entry.rawSource = md;
     const copy = h('button', { class: 'copy', type: 'button' }, T().copy);
     copy.addEventListener('click', async () => {
-      if (await copyText(item.md)) {
+      if (await copyText(md)) {
         copy.textContent = T().copied;
         copy.classList.add('done');
         setTimeout(() => { copy.textContent = T().copy; copy.classList.remove('done'); }, 1200);
@@ -353,7 +378,7 @@
         h('div', { class: 'pane-head' }, h('span', {}, T().markdown), copy), source));
     if (support !== 'none') {
       const rendered = h('div', { class: 'rendered markdown-body' });
-      renderInto(rendered, item.md);
+      renderInto(rendered, md);
       panes.append(h('section', { class: 'pane result' }, h('div', { class: 'pane-head' }, h('span', {}, T().result)), rendered));
     }
     card.append(panes);

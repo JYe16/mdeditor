@@ -16,10 +16,14 @@
  * - Every word of the query must match somewhere (AND). A query with spaces is first tried as one phrase,
  *   so "- [ ]" is not split into three unrelated symbols.
  * - Ranking: title beats keywords beats source beats note. A section name counts too, so "table" lists everything in
- *   Tables. Shortcuts, tips and syntax MDEditor does not render rank below real syntax entries: a plain word like
- *   "quote" lists the syntax first, while a key such as "ctrl+b" only matches shortcuts anyway.
+ *   Tables, and an entry in the section the query names edges ahead of an equally good entry elsewhere ("code" lists
+ *   the Code section before lists and quotes that merely mention code). Shortcuts, tips and syntax MDEditor does not
+ *   render rank below real syntax entries: a plain word like "quote" lists the syntax first, while a key such as
+ *   "ctrl+b" only matches shortcuts anyway.
  */
 (function (root) {
+  const SECTION_SCORE = 55;
+  const SECTION_BONUS = 4;
   const SHORTCUT_PENALTY = 55;
   const NOT_RENDERED_PENALTY = 60;
   const norm = (s) => String(s == null ? '' : s).normalize('NFKC').toLowerCase();
@@ -57,7 +61,7 @@
           titles: [norm(item.title.en), norm(item.title.zh)],
           kw,
           kwWords: words(kw),
-          source: norm(item.md || ''),
+          source: norm(item.md && typeof item.md === 'object' ? `${item.md.en || ''}\n${item.md.zh || ''}` : item.md || ''),
           note: item.note ? norm(`${item.note.en} ${item.note.zh}`) : '',
           where: norm(`${section.title.en} ${section.title.zh}`),
         });
@@ -81,8 +85,14 @@
     else if (doc.kw.includes(t)) best = Math.max(best, 30);
     if (doc.source.includes(t)) best = Math.max(best, 25);
     if (doc.note.includes(t)) best = Math.max(best, 10);
-    if (atWordStart(doc.where, t)) best = Math.max(best, 55);
-    else if (doc.where.includes(t)) best = Math.max(best, 8);
+    const inSection = atWordStart(doc.where, t);
+    if (inSection) {
+      // An entry in the section the query names edges ahead of an equally good one elsewhere: "code" lists the Code
+      // section before the lists and quotes that merely mention code.
+      best = best > SECTION_SCORE ? best + SECTION_BONUS : SECTION_SCORE;
+    } else if (doc.where.includes(t)) {
+      best = Math.max(best, 8);
+    }
     return best;
   }
 
