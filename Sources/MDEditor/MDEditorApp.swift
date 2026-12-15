@@ -120,6 +120,12 @@ struct AppCommands: Commands {
             Divider()
         }
 
+        // MDEditor has no help book, so the stock "MDEditor Help" item has nothing to open: the cheat sheet replaces it.
+        CommandGroup(replacing: .help) {
+            Button("Markdown Cheat Sheet") { CheatSheetWindowController.shared.show() }
+                .keyboardShortcut("/", modifiers: .command)
+        }
+
         CommandMenu("Format") {
             Button("Bold") { send(#selector(MarkdownTextView.mdBold(_:))) }
                 .keyboardShortcut("b", modifiers: .command)

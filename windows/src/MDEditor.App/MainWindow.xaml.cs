@@ -264,7 +264,7 @@ public sealed partial class MainWindow : Window
         Menu.Items.Add(Bar("View",
             Item("Editor Only", Cmd.ViewEditor), Item("Split View", Cmd.ViewSplit), Item("Preview Only", Cmd.ViewPreview), Separator(),
             Item("Zoom In", Cmd.ZoomIn), Item("Zoom Out", Cmd.ZoomOut), Item("Actual Size", Cmd.ZoomReset)));
-        Menu.Items.Add(Bar("Help", Item("About MDEditor", Cmd.About)));
+        Menu.Items.Add(Bar("Help", Item("Markdown Cheat Sheet", Cmd.CheatSheet), Separator(), Item("About MDEditor", Cmd.About)));
 
         var context = new MenuFlyout();
         foreach (var (text, command) in new[] { ("Undo", Cmd.Undo), ("Redo", Cmd.Redo), ("Cut", Cmd.Cut), ("Copy", Cmd.Copy), ("Paste", Cmd.Paste), ("Select All", Cmd.SelectAll) })
@@ -350,6 +350,7 @@ public sealed partial class MainWindow : Window
             case Cmd.ZoomIn: SetZoom(Settings.Zoom + 0.1); break;
             case Cmd.ZoomOut: SetZoom(Settings.Zoom - 0.1); break;
             case Cmd.ZoomReset: SetZoom(1.0); break;
+            case Cmd.CheatSheet: App.Instance!.ShowCheatSheet(this); break;
             case Cmd.About: _ = ShowAboutAsync(); break;
         }
     }

@@ -71,6 +71,7 @@ internal sealed class SmokeTest(MainWindow window, string? output)
         await JumpSampleDocument();
         await FindReplace();
         await Pdf();
+        await CheatSheet();
         await FileRoundTrip();
     }
 
@@ -565,6 +566,40 @@ internal sealed class SmokeTest(MainWindow window, string? output)
         Check("PDF export works with the preview hidden", ok && size > 1000, $"{size} bytes");
         if (File.Exists(pdf)) File.Delete(pdf);
         window.Execute(Cmd.ViewSplit);
+    }
+
+    /// <summary>The Markdown cheat sheet: opens from the command (Help menu / F1), lists everything, searches, closes.</summary>
+    private async Task CheatSheet()
+    {
+        window.Execute(Cmd.CheatSheet);
+        var sheet = App.Instance!.CheatSheet;
+        Check("Help > Markdown Cheat Sheet opens a window", sheet is not null);
+        if (sheet is null) return;
+
+        await WaitFor(() => sheet.IsReady, 20000);
+        Check("cheat sheet page loaded", sheet.IsReady);
+
+        string count = await sheet.EvaluateAsync("document.querySelectorAll('#list .card').length");
+        Check("cheat sheet lists all its entries", int.TryParse(count, CultureInfo.InvariantCulture, out int cards) && cards > 50, count);
+
+        // Type into the search box the way the page's own input handler sees it.
+        const string search = "(q => { const box = document.getElementById('q'); box.value = q; box.dispatchEvent(new Event('input')); " +
+            "return [...document.querySelectorAll('#list .card')].slice(0, 2).map(c => c.id).join(','); })";
+        string chinese = await sheet.EvaluateAsync($"{search}('表格')");
+        Check("cheat sheet search finds the table by its Chinese name", chinese.StartsWith("\"item-table", StringComparison.Ordinal), chinese);
+        string symbols = await sheet.EvaluateAsync($"{search}('```')");
+        Check("cheat sheet search finds fenced code by its symbols", symbols.StartsWith("\"item-code-block", StringComparison.Ordinal), symbols);
+        string windowsKeys = await sheet.EvaluateAsync($"{search}('ctrl+b')");
+        Check("cheat sheet shows Windows shortcuts", windowsKeys == "\"item-key-bold\"", windowsKeys);
+        string nothing = await sheet.EvaluateAsync($"{search}('xyzzy')");
+        Check("cheat sheet search with no match is empty", nothing == "\"\"", nothing);
+
+        window.Execute(Cmd.CheatSheet);
+        Check("opening it again reuses the same window", ReferenceEquals(App.Instance!.CheatSheet, sheet));
+
+        sheet.Close();
+        await WaitFor(() => App.Instance!.CheatSheet is null, 4000);
+        Check("closing the cheat sheet releases it", App.Instance!.CheatSheet is null);
     }
 
     private async Task FileRoundTrip()

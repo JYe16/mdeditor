@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Markdown Cheat Sheet</title>
+
+<!-- The same theme files as the preview, so examples look exactly like they do in a document -->
+<link rel="stylesheet" href="vendor/github-markdown-light.css" media="(prefers-color-scheme: light), print">
+<link rel="stylesheet" href="vendor/github-markdown-dark.css" media="screen and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="vendor/hljs-light.css" media="(prefers-color-scheme: light), print">
+<link rel="stylesheet" href="vendor/hljs-dark.css" media="screen and (prefers-color-scheme: dark)">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="preview.css">
+<link rel="stylesheet" href="cheatsheet.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <div class="bar-row">
+      <label class="search">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M11.5 10.3a5.5 5.5 0 1 0-1.2 1.2l3.6 3.6 1.2-1.2-3.6-3.6ZM2 6.5a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0Z"/></svg>
+        <input id="q" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </label>
+      <div class="lang" id="lang" role="group"></div>
+    </div>
+    <nav class="chips" id="chips"></nav>
+    <div class="count" id="count" role="status" aria-live="polite"></div>
+  </div>
+</header>
+
+<main class="page">
+  <div id="list"></div>
+  <div class="empty" id="empty" hidden></div>
+  <footer class="foot" id="foot"></footer>
+</main>
+
+<script src="vendor/marked.umd.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script src="vendor/highlight.min.js"></script>
+<script src="vendor/hljs-latex.min.js"></script>
+<script src="vendor/hljs-matlab.min.js"></script>
+<script src="vendor/hljs-julia.min.js"></script>
+<script src="vendor/hljs-dockerfile.min.js"></script>
+<script src="vendor/hljs-lua.min.js"></script>
+<script src="vendor/hljs-haskell.min.js"></script>
+<script src="vendor/hljs-scala.min.js"></script>
+<script src="vendor/hljs-nginx.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="cheatsheet-data.js"></script>
+<script src="cheatsheet-search.js"></script>
+<script src="cheatsheet.js"></script>
+</body>
+</html>

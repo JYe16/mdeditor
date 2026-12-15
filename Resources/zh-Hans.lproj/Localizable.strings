@@ -34,6 +34,9 @@
 "Task List" = "任务列表";
 "Code Block" = "代码块";
 
+/* 帮助菜单 / 速查表窗口标题 */
+"Markdown Cheat Sheet" = "Markdown 速查表";
+
 /* 状态栏 */
 "%lld words" = "%lld 字";
 "%lld characters" = "%lld 个字符";

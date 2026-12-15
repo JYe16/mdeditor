@@ -8,7 +8,7 @@ internal enum Cmd
     Undo, Redo, Cut, Copy, Paste, SelectAll, Find, Replace, FindNext, FindPrevious,
     Bold, Italic, Strike, InlineCode, Link, Heading1, Heading2, Heading3, Quote, Bullet, Task, CodeBlock,
     ViewEditor, ViewSplit, ViewPreview, ZoomIn, ZoomOut, ZoomReset,
-    About,
+    CheatSheet, About,
 }
 
 internal readonly record struct Shortcut(VirtualKey Key, bool Ctrl, bool Shift, Cmd Command);
@@ -63,6 +63,7 @@ internal static class Shortcuts
         new(VirtualKey.Subtract, true, false, Cmd.ZoomOut),
         new(VirtualKey.Number0, true, false, Cmd.ZoomReset),
         new(VirtualKey.NumberPad0, true, false, Cmd.ZoomReset),
+        new(VirtualKey.F1, false, false, Cmd.CheatSheet),
     ];
 
     public static Cmd? Find(VirtualKey key, bool ctrl, bool shift)
@@ -84,6 +85,7 @@ internal static class Shortcuts
         Cmd.Quote => "Ctrl+Shift+Q", Cmd.Bullet => "Ctrl+Shift+L", Cmd.Task => "Ctrl+Shift+T", Cmd.CodeBlock => "Ctrl+Shift+K",
         Cmd.ViewEditor => "Ctrl+Shift+1", Cmd.ViewSplit => "Ctrl+Shift+2", Cmd.ViewPreview => "Ctrl+Shift+3",
         Cmd.ZoomIn => "Ctrl+=", Cmd.ZoomOut => "Ctrl+-", Cmd.ZoomReset => "Ctrl+0",
+        Cmd.CheatSheet => "F1",
         _ => null,
     };
 }

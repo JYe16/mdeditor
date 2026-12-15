@@ -23,6 +23,9 @@ public partial class App : Application
     private readonly List<string> _startupFiles;
     private readonly string? _smokeOutput;
     private readonly List<MainWindow> _windows = new();
+    private CheatSheetWindow? _cheatSheet;
+
+    internal CheatSheetWindow? CheatSheet => _cheatSheet;
 
     internal App(List<string> files, bool smoke, string? smokeOutput)
     {
@@ -74,9 +77,26 @@ public partial class App : Application
         {
             _windows.Remove(window);
             SaveSettings();
+            // The cheat sheet is not a document. Left open, it would keep the process alive after the last editor window.
+            if (_windows.Count == 0) _cheatSheet?.Close();
         };
         window.Activate();
         return window;
+    }
+
+    /// <summary>Shows the one cheat sheet window, opening it on first use. Closing it discards it; the next call starts fresh.</summary>
+    internal void ShowCheatSheet(Window? near = null)
+    {
+        if (_cheatSheet is null)
+        {
+            var sheet = new CheatSheetWindow(near);
+            sheet.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_cheatSheet, sheet)) _cheatSheet = null;
+            };
+            _cheatSheet = sheet;
+        }
+        _cheatSheet.Reveal();
     }
 
     /// <summary>Focuses the window already showing the file, reuses a pristine Untitled one, or opens a new one.</summary>

@@ -91,6 +91,12 @@ Download `MDEditor-<version>-win-x64-setup.exe` (or `win-arm64`) from [Releases]
 - Incremental rendering: only the changed blocks rebuild, so there is no flicker and images don't reload
 - Double-click a word in the preview to jump to its source: the editor selects that exact text and scrolls only if it has to, and the preview stays where it is
 
+**Markdown cheat sheet**
+- Help ▸ Markdown Cheat Sheet (`⌘/` on macOS, `F1` on Windows) opens a searchable reference in its own window: every syntax the preview renders, each with the source to copy and the rendered result next to it
+- Search matches names in English and Chinese, and the syntax itself: type `| --- |`, `` ``` ``, `- [ ]` or `$$` to find tables, code blocks, task lists and math
+- Also lists MDEditor's own shortcuts for the platform you are on, the code languages that get highlighting, and what is not rendered yet
+- The reference works offline and is the same page on both platforms
+
 **Files and safety**
 - Editor only, split and preview only views
 - Print and PDF export
@@ -122,6 +128,7 @@ Not supported yet: Mermaid diagrams, footnotes and emoji shortcodes.
 | Bulleted list | `⇧⌘8` | `Ctrl+Shift+L` |
 | Task list | `⌥⌘T` | `Ctrl+Shift+T` |
 | Code block | `⌥⌘K` | `Ctrl+Shift+K` |
+| Markdown cheat sheet | `⌘/` | `F1` |
 | Find | `⌘F` | `Ctrl+F` |
 | Replace | `⌥⌘F` | `Ctrl+H` |
 | Print | `⌘P` | `Ctrl+P` |
