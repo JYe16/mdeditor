@@ -380,8 +380,10 @@ test('search: English and Chinese titles', () => {
 test('search: syntax ranks above shortcuts for a plain word, but keys still find shortcuts', () => {
   eq(ids('quote')[0], 'blockquote', 'quote');
   if (ids('quote').indexOf('key-quote') < ids('quote').indexOf('blockquote-rich')) fail('the Quote shortcut should rank below the quote syntax');
-  eq(ids('ctrl+b')[0], 'key-bold', 'ctrl+b');
-  eq(ids('cmd+b')[0], 'key-bold', 'cmd+b');
+  // The Windows smoke test (SmokeTest.cs) expects a search for the key to list the shortcut and nothing else: no entry's
+  // text may mention it.
+  eq(ids('ctrl+b'), ['key-bold'], 'ctrl+b');
+  eq(ids('cmd+b'), ['key-bold'], 'cmd+b');
   eq(ids('⌘b')[0], 'key-bold', '⌘b');
   eq(ids('f3')[0], 'key-find-next', 'f3');
   eq(ids('ctrl+n')[0], 'key-new', 'ctrl+n');
