@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - macOS and Windows: the **Markdown cheat sheet** grew from about 75 to about 200 entries.
   - **HTML tricks**: coloured and highlighted text (red text included), font size and family, underline and wavy
