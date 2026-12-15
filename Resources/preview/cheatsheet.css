@@ -15,7 +15,7 @@
   :root { --muted: #9198a1; --accent: #4493f8; --mark: #6b5600; }
 }
 
-html { scroll-padding-top: 150px; }
+html { scroll-padding-top: 210px; }
 body { font-family: var(--ui); font-size: 14px; line-height: 1.5; }
 
 /* ---------------------------------------------------------------- header (stays on screen while scrolling) */
@@ -48,8 +48,7 @@ body { font-family: var(--ui); font-size: 14px; line-height: 1.5; }
 .lang button + button { border-left: 1px solid var(--line); }
 .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
-.chips { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-.chips::-webkit-scrollbar { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .chip {
   flex: none; font: inherit; font-size: 13px; color: inherit; background: transparent;
   border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; white-space: nowrap;

@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+- macOS and Windows: the **Markdown cheat sheet** grew from about 75 to about 200 entries.
+  - **HTML tricks**: coloured and highlighted text (red text included), font size and family, underline and wavy
+    underline, centred and right-aligned text and images, figures with captions, `&nbsp;` and `&emsp;` indents,
+    entities, sub- and superscripts, `<kbd>`, `<abbr>`, ruby annotations, definition lists, ordered-list types,
+    progress bars, callout boxes and inline SVG.
+  - **Math**: a TeX reference with fractions, scripts, roots, big operators, functions, Greek letters, operators,
+    relations, sets and logic, arrows, accents, fonts, brackets, matrices, cases, alignment, arrays, colour, boxes,
+    sizes, classic and machine-learning formulas, `\newcommand` macros, and what KaTeX cannot do (`\ce`, `\label`).
+  - **Templates** you can copy, in English and Chinese: README, centred README header, changelog, meeting notes, daily
+    report, bug report, pull request, ADR, API doc, comparison table, blog post with front matter, FAQ.
+  - **Common pitfalls**: Chinese punctuation next to `**`, a list straight after a paragraph, nested-list indentation,
+    `<angle brackets>`, Markdown inside HTML, `~` as strikethrough, `#` without a space, spaces inside `**`, an
+    unclosed code fence.
+  - More of the basics: nested emphasis, escape characters, quotes and lists with code inside, list numbering, task
+    lists, link forms, reference links, `mailto:` and `tel:` links, data-URI images, badges, tilde fences, a table of
+    language names, and more table layouts. The shortcut list now includes File and Edit commands.
+  - Syntax that is not rendered now includes chemistry (`\ce`), `\label`, `\(…\)` and ```` ```math ````, abbreviations,
+    custom heading ids, and the HTML that the preview removes (`<script>`, `<iframe>`, `onclick`, `javascript:`).
+- Cheat sheet: the section buttons wrap onto more lines instead of scrolling sideways, and an entry in the section
+  you search for ranks just above an equally good entry elsewhere.
+- Cheat sheet: examples are rendered block by block exactly as the preview does it, and the `<details>` entry no
+  longer claims that Markdown inside it renders. In the preview an HTML element that spans several blocks (blank lines
+  inside `<details>` or `<div>`) falls apart; the sheet now says so.
+
 ## 1.2.0
 
 - macOS and Windows: **Markdown cheat sheet**. Help ▸ Markdown Cheat Sheet (`⌘/` on macOS, `F1` on Windows) opens a

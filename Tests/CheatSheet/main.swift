@@ -54,20 +54,50 @@ for file in ["marked.umd.js", "highlight.min.js", "hljs-latex.min.js", "hljs-mat
              "hljs-dockerfile.min.js", "hljs-lua.min.js", "hljs-haskell.min.js", "hljs-scala.min.js", "hljs-nginx.min.js"] {
     load(preview + "/vendor/" + file)
 }
+load(preview + "/vendor/katex/katex.min.js")
 load(preview + "/cheatsheet-data.js")
 load(preview + "/cheatsheet-search.js")
 
-// Render the way the page does, apart from the DOM-only steps (sanitizing, KaTeX, alerts).
+// Render the way the page does, apart from the DOM-only steps (sanitizing, KaTeX, alerts). The page, like the preview,
+// renders one block at a time (cheatsheet.js renderBlocks); the math extensions below mirror cheatsheet.js and app.js.
 context.evaluateScript("""
+var __esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+var __mathBlock = {
+  name: 'mathBlock', level: 'block',
+  start(src) { const m = /(?:^|\\n) {0,3}\\$\\$/.exec(src); return m ? m.index + (m[0].startsWith('\\n') ? 1 : 0) : undefined; },
+  tokenizer(src) {
+    const m = /^ {0,3}\\$\\$[ \\t]*\\n?([\\s\\S]+?)\\n?[ \\t]*\\$\\$[ \\t]*(?:\\n|$)/.exec(src);
+    if (m && m[1].trim()) return { type: 'mathBlock', raw: m[0], text: m[1].trim() };
+    return undefined;
+  },
+  renderer(t) { return '<div class="math-display" data-tex="' + __esc(t.text) + '">' + __esc(t.text) + '</div>\\n'; },
+};
+var __mathInline = {
+  name: 'mathInline', level: 'inline',
+  start(src) { const i = src.indexOf('$'); return i < 0 ? undefined : i; },
+  tokenizer(src) {
+    let m = /^\\$\\$([^\\n]+?)\\$\\$/.exec(src);
+    if (m) return { type: 'mathInline', raw: m[0], text: m[1].trim(), display: true };
+    m = /^\\$(?!\\s)((?:\\\\.|[^\\\\$\\n])+?)(?<!\\s)\\$(?!\\d)/.exec(src);
+    if (m) return { type: 'mathInline', raw: m[0], text: m[1], display: false };
+    return undefined;
+  },
+  renderer(t) {
+    const tag = t.display ? 'div' : 'span';
+    return '<' + tag + ' class="' + (t.display ? 'math-display' : 'math-inline') + '" data-tex="' + __esc(t.text) + '">' + __esc(t.text) + '</' + tag + '>';
+  },
+};
 var __parser = new marked.Marked();
-__parser.use({ gfm: true, breaks: false, renderer: { code({ text, lang }) {
+__parser.use({ gfm: true, breaks: false, extensions: [__mathBlock, __mathInline], renderer: { code({ text, lang }) {
   const l = ((lang || '').match(/^\\S*/) || [''])[0].toLowerCase();
-  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  let body = esc(text);
+  let body = __esc(text).replace(/&quot;/g, '"');
   if (l && hljs.getLanguage(l)) body = hljs.highlight(text, { language: l, ignoreIllegals: true }).value;
   return '<pre><code class="hljs' + (l ? ' language-' + l : '') + '">' + body + '</code></pre>\\n';
 } } });
-function render(md) { return __parser.parse(md.replace(/^---\\n[\\s\\S]*?\\n---\\n/, '')); }
+function render(md) {
+  const body = md.replace(/^---\\n[\\s\\S]*?\\n---\\n/, '');
+  return __parser.lexer(body).filter((t) => t.type !== 'space').map((t) => __parser.parser([t])).join('');
+}
 """)
 
 print("Cheat sheet")
