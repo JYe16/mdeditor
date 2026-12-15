@@ -47,10 +47,14 @@ internal static class L
         ["Your text is still in this window. Try Save As to choose another location."] = "你的文本仍保留在此窗口中。可以用“另存为”选择其他位置。",
         ["Could not export the PDF"] = "无法导出 PDF",
         ["Preview resources are missing."] = "预览资源缺失。",
+        ["Markdown Cheat Sheet"] = "Markdown 速查表",
         ["Markdown"] = "Markdown", ["Text"] = "文本", ["All files"] = "所有文件", ["PDF"] = "PDF",
         ["Editor"] = "编辑器", ["Preview"] = "预览", ["Divider"] = "分隔条",
         ["{0} words"] = "{0} 字", ["{0} characters"] = "{0} 个字符", ["{0} min read"] = "约 {0} 分钟阅读",
     };
+
+    /// <summary>"zh" or "en": what the cheat sheet page is told to show.</summary>
+    public static string Language => Chinese ? "zh" : "en";
 
     public static string T(string english) =>
         Chinese && Zh.TryGetValue(english, out string? translated) ? translated : english;

@@ -1,5 +1,6 @@
 #!/bin/bash
-# Runs the headless editing-command tests (list continuation, Tab, formatting shortcuts).
+# Runs the headless tests: editing commands (list continuation, Tab, formatting shortcuts) and the Markdown cheat sheet
+# (content, search, and that its examples render the way it says).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -7,3 +8,8 @@ OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 swiftc -O -o "$OUT/editing-tests" Sources/MDEditor/MarkdownTextView.swift Tests/EditingTests/main.swift
 "$OUT/editing-tests"
+
+echo
+echo "Cheat sheet:"
+swiftc -O -o "$OUT/cheatsheet-tests" Tests/CheatSheet/main.swift
+"$OUT/cheatsheet-tests" "$(pwd)"

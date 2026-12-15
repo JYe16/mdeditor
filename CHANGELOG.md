@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- macOS and Windows: **Markdown cheat sheet**. Help ▸ Markdown Cheat Sheet (`⌘/` on macOS, `F1` on Windows) opens a
+  searchable reference in its own window. Every syntax the preview renders is there with its source (with a Copy
+  button) and the rendered result beside it, plus MDEditor's keyboard shortcuts for your platform, the languages that get
+  code highlighting, and the syntax that is not rendered yet. Search works in English and Chinese and also matches the
+  syntax itself (`| --- |`, `` ``` ``, `- [ ]`, `$$`). It is one web page shared by both apps, so it is the same on both
+  and needs no network.
 - macOS: fixed the app quitting when you click **New Document** in the Open panel that appears at launch, instead of
   showing a blank document. The panel counted as the last closed window. Only closing a document window ends the app now.
 
