@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- macOS: fixed the app quitting when you click **New Document** in the Open panel that appears at launch, instead of
+  showing a blank document. The panel counted as the last closed window. Only closing a document window ends the app now.
+
 ## 1.1.2
 
 - Windows: the installer now recommends an all-users install, which is what makes MDEditor show up under Default apps.
