@@ -18,19 +18,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// count as "the last window was closed" (the real document's window may not be on screen yet).
     private var isClosingLeftovers = false
 
-    /// Closing the last window (red button or ⌘W) quits the app instead of leaving it in the Dock.
+    /// Closing the last document window (red button or ⌘W) quits the app instead of leaving it in the Dock.
     /// Unsaved changes are still offered for saving first, and cancelling that keeps the app open.
+    ///
+    /// AppKit's own "terminate after last window closed" is not used on purpose: it counts the Open panel as a
+    /// window. At launch that panel is the only thing on screen, and it goes away the moment "New Document" is
+    /// clicked, a beat before the new document's window exists, so AppKit quit the app instead of showing the
+    /// blank document. Here only a closing *document* window can end the app.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        !isClosingLeftovers
+        false
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(windowWillClose(_:)), name: NSWindow.willCloseNotification, object: nil)
+
         // SwiftUI opens an empty "Untitled" window at launch even when the app was started by
         // opening a file. Once the file is open, close the empty leftovers.
         for delay in [0.6, 1.5, 3.0] {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
                 self?.closeEmptyUntitledDocuments()
             }
+        }
+    }
+
+    @objc private func windowWillClose(_ notification: Notification) {
+        // Posted synchronously from `close()`, so `isClosingLeftovers` is still accurate here.
+        guard !isClosingLeftovers, let window = notification.object as? NSWindow,
+              NSDocumentController.shared.document(for: window) != nil else { return }
+        // The document is only removed once the close has finished; look again on the next turn.
+        DispatchQueue.main.async {
+            if NSDocumentController.shared.documents.isEmpty { NSApp.terminate(nil) }
         }
     }
 
