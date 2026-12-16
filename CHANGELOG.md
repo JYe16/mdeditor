@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Spell checking (macOS and Windows): two fixes found in review. A fenced code block that opens a list item
+  (`- ```sh`, `1. ```sh`) is now recognised as code; before, its words were checked as prose and its closing fence was
+  taken for a new opening one, which switched checking off for the rest of the document. And a lone `$$` inside a code
+  block (`echo $$`) no longer pairs up with the `$$` of a formula further down and hides the prose in between.
+
 ## 1.4.1
 
 - Windows: **English spell checking, now as complete as on the Mac**, and on by default. Misspelled words get a red wavy

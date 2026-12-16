@@ -16,15 +16,19 @@ struct SpellScope {
         let full = NSRange(location: 0, length: ns.length)
         guard full.length > 0 else { return }
 
-        var found = Self.blockRanges(in: ns, full: full)
-        // Inline syntax is matched on the whole text, so a pattern could start inside a code block: those matches are
-        // harmless, because the block is skipped anyway.
-        for regex in Self.inlinePatterns {
-            regex.enumerateMatches(in: text, options: [], range: full) { match, _, _ in
-                guard let match else { return }
-                // A link keeps its text (prose) and loses its destination: that is capture group 1.
-                let range = regex === Self.linkDestination ? match.range(at: 1) : match.range
-                if range.location != NSNotFound, range.length > 0 { found.append(range) }
+        let blocks = Self.blockRanges(in: ns, full: full)
+        var found = blocks
+        // Inline syntax is matched one stretch of prose at a time, never across a block: `$$` is the only pattern that
+        // runs over several lines, and a lone `$$` in a code block (`echo $$`) must not pair up with the `$$` of a
+        // formula further down and take the prose in between with it.
+        for prose in Self.gaps(between: blocks, in: full) {
+            for regex in Self.inlinePatterns {
+                regex.enumerateMatches(in: text, options: [], range: prose) { match, _, _ in
+                    guard let match else { return }
+                    // A link keeps its text (prose) and loses its destination: that is capture group 1.
+                    let range = regex === Self.linkDestination ? match.range(at: 1) : match.range
+                    if range.location != NSNotFound, range.length > 0 { found.append(range) }
+                }
             }
         }
         skipped = Self.merged(found)
@@ -62,6 +66,41 @@ struct SpellScope {
 
     // MARK: - Blocks: front matter and fenced code
 
+    /// The stretches of `full` that lie between the (sorted, non-overlapping) blocks.
+    private static func gaps(between blocks: [NSRange], in full: NSRange) -> [NSRange] {
+        var out: [NSRange] = []
+        var at = 0
+        for block in blocks {
+            if block.location > at { out.append(NSRange(location: at, length: block.location - at)) }
+            at = NSMaxRange(block)
+        }
+        if at < full.length { out.append(NSRange(location: at, length: full.length - at)) }
+        return out
+    }
+
+    /// Skips what may stand in front of a fence on its line: indentation, quote markers (`>`) and list markers
+    /// (`- `, `* `, `+ `, `1. `, `1) `), in any mix. A fence can open a list item: `- ```sh`.
+    private static func fencePrefixEnd(_ ns: NSString, from start: Int, to end: Int) -> Int {
+        func isBlank(_ c: unichar) -> Bool { c == 0x20 || c == 0x09 }
+        func isDigit(_ c: unichar) -> Bool { c >= 0x30 && c <= 0x39 }
+        var i = start
+        while i < end {
+            let c = ns.character(at: i)
+            if isBlank(c) || c == 0x3E { i += 1; continue }
+            if c == 0x2D || c == 0x2A || c == 0x2B, i + 1 < end, isBlank(ns.character(at: i + 1)) { i += 2; continue }
+            if isDigit(c) {
+                var j = i
+                while j < end, isDigit(ns.character(at: j)) { j += 1 }
+                if j - i <= 9, j + 1 < end, ns.character(at: j) == 0x2E || ns.character(at: j) == 0x29, isBlank(ns.character(at: j + 1)) {
+                    i = j + 2
+                    continue
+                }
+            }
+            break
+        }
+        return i
+    }
+
     private static func blockRanges(in ns: NSString, full: NSRange) -> [NSRange] {
         var ranges: [NSRange] = []
         var bodyStart = 0
@@ -82,14 +121,13 @@ struct SpellScope {
             }
         }
 
-        // Fenced code. A fence may sit inside a list item or a quote, so any indent and quote markers are allowed
-        // before it.
+        // Fenced code. A fence may sit inside a list item or a quote, or open a list item, so any indent, quote and
+        // list markers are allowed before it.
         var fence: (char: unichar, length: Int, start: Int)?
         let body = NSRange(location: bodyStart, length: full.length - bodyStart)
         ns.enumerateSubstrings(in: body, options: [.byLines, .substringNotRequired]) { _, line, enclosing, _ in
             let end = NSMaxRange(line)
-            var i = line.location
-            while i < end, [0x20, 0x09, 0x3E].contains(ns.character(at: i)) { i += 1 }
+            var i = fencePrefixEnd(ns, from: line.location, to: end)
             let c: unichar = i < end ? ns.character(at: i) : 0
             var run = 0
             var j = i

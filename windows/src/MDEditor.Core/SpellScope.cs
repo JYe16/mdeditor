@@ -49,22 +49,34 @@ public sealed partial class SpellScope
             return;
         }
 
-        var found = BlockRanges(text);
-        // Inline syntax is matched on the whole text, so a pattern could start inside a code block: those matches are
-        // harmless, because the block is skipped anyway.
+        var blocks = BlockRanges(text);
+        var found = new List<TextSpan>(blocks);
+        // Inline syntax is matched one stretch of prose at a time, never across a block: "$$" is the only pattern that
+        // runs over several lines, and a lone "$$" in a code block (echo $$) must not pair up with the "$$" of a
+        // formula further down and take the prose in between with it.
+        int at = 0;
+        foreach (var block in blocks.Append(new TextSpan(text.Length, 0)))
+        {
+            if (block.Start > at) AddInline(found, text.Substring(at, block.Start - at), at);
+            at = Math.Max(at, block.End);
+        }
+
+        _skipped = Merge(found);
+    }
+
+    private static void AddInline(List<TextSpan> found, string prose, int offset)
+    {
         foreach (var regex in new[]
         {
             InlineCode(), DisplayMath(), InlineMath(), HtmlTag(), HtmlEntity(), ReferenceDefinition(), BareUrl(), EmailAddress(), Attributes(),
         })
         {
-            for (Match m = regex.Match(text); m.Success; m = m.NextMatch())
-                if (m.Length > 0) found.Add(new TextSpan(m.Index, m.Length));
+            for (Match m = regex.Match(prose); m.Success; m = m.NextMatch())
+                if (m.Length > 0) found.Add(new TextSpan(offset + m.Index, m.Length));
         }
         // A link keeps its text (prose) and loses its destination: that is capture group 1.
-        for (Match m = LinkDestination().Match(text); m.Success; m = m.NextMatch())
-            if (m.Groups[1].Length > 0) found.Add(new TextSpan(m.Groups[1].Index, m.Groups[1].Length));
-
-        _skipped = Merge(found);
+        for (Match m = LinkDestination().Match(prose); m.Success; m = m.NextMatch())
+            if (m.Groups[1].Length > 0) found.Add(new TextSpan(offset + m.Groups[1].Index, m.Groups[1].Length));
     }
 
     /// <summary>True if the range touches anything that is not prose.</summary>
@@ -112,8 +124,8 @@ public sealed partial class SpellScope
             }
         }
 
-        // Fenced code. A fence may sit inside a list item or a quote, so any indent and quote markers are allowed
-        // before it.
+        // Fenced code. A fence may sit inside a list item or a quote, or open a list item, so any indent, quote and
+        // list markers are allowed before it.
         (char Char, int Length, int Start)? fence = null;
         int pos = bodyStart;
         while (pos < n)
@@ -123,8 +135,7 @@ public sealed partial class SpellScope
             int enclosingEnd = Math.Min(lineEnd + 1, n);
             pos = enclosingEnd;
 
-            int i = lineStart;
-            while (i < lineEnd && text[i] is ' ' or '\t' or '>') i++;
+            int i = FencePrefixEnd(text, lineStart, lineEnd);
             char c = i < lineEnd ? text[i] : '\0';
             int run = 0, j = i;
             if (c is '`' or '~')
@@ -149,6 +160,29 @@ public sealed partial class SpellScope
         }
         if (fence is { } unclosed) ranges.Add(new TextSpan(unclosed.Start, n - unclosed.Start));   // unclosed: to the end
         return ranges;
+    }
+
+    /// <summary>
+    /// Skips what may stand in front of a fence on its line: indentation, quote markers (">") and list markers
+    /// ("- ", "* ", "+ ", "1. ", "1) "), in any mix. A fence can open a list item: "- ```sh".
+    /// </summary>
+    private static int FencePrefixEnd(string text, int start, int end)
+    {
+        int i = start;
+        while (i < end)
+        {
+            char c = text[i];
+            if (c is ' ' or '\t' or '>') { i++; continue; }
+            if ((c is '-' or '*' or '+') && i + 1 < end && text[i + 1] is ' ' or '\t') { i += 2; continue; }
+            if (char.IsAsciiDigit(c))
+            {
+                int j = i;
+                while (j < end && char.IsAsciiDigit(text[j])) j++;
+                if (j - i <= 9 && j + 1 < end && (text[j] is '.' or ')') && text[j + 1] is ' ' or '\t') { i = j + 2; continue; }
+            }
+            break;
+        }
+        return i;
     }
 
     private static TextSpan[] Merge(List<TextSpan> ranges)
