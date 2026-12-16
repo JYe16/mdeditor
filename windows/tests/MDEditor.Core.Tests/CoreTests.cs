@@ -346,19 +346,19 @@ public class SettingsTests
     }
 
     [Fact]
-    public void SpellCheckIsOffUnlessTurnedOn()
+    public void SpellCheckIsOnUnlessTurnedOff()
     {
         string dir = Directory.CreateTempSubdirectory("mdeditor-test").FullName;
         try
         {
             string path = Path.Combine(dir, "settings.json");
-            Assert.False(AppSettings.Load(path).SpellCheck);                   // no file yet
+            Assert.True(AppSettings.Load(path).SpellCheck);                    // no file yet
             File.WriteAllText(path, """{"zoom":1.2}""");
-            Assert.False(AppSettings.Load(path).SpellCheck);                   // a file from before the setting existed
+            Assert.True(AppSettings.Load(path).SpellCheck);                    // a file from before the setting existed
 
-            var s = new AppSettings { SpellCheck = true };
+            var s = new AppSettings { SpellCheck = false };
             s.Save(path);
-            Assert.True(AppSettings.Load(path).SpellCheck);
+            Assert.False(AppSettings.Load(path).SpellCheck);                   // the user's choice is kept
         }
         finally
         {
