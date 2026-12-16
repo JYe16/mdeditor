@@ -619,7 +619,17 @@ internal sealed class SmokeTest(MainWindow window, string? output)
         Note($"\"cheking\" occupies {word}; the first underline starts at {wave}");
         Check("spell: the underline sits on the word's line", wave is { } w && w.Y >= word.Y && w.Y <= word.Bottom + 1, $"{wave} vs {word}");
         Check("spell: the underline starts at the word", wave is { } w2 && Math.Abs(w2.X - word.X) < 2, $"{wave} vs {word}");
-        if (output is not null) await window.CaptureForTestAsync($"{output}.spell.png");
+        if (output is not null)
+        {
+            foreach (bool dark in new[] { false, true })
+            {
+                window.SetThemeForTest(dark ? Microsoft.UI.Xaml.ElementTheme.Dark : Microsoft.UI.Xaml.ElementTheme.Light);
+                await Wait(600);
+                await window.CaptureForTestAsync($"{output}.spell-{(dark ? "dark" : "light")}.png");
+            }
+            window.SetThemeForTest(Microsoft.UI.Xaml.ElementTheme.Light);
+            await Wait(300);
+        }
 
         // Typing: a new word is judged once the caret has moved on.
         Editor.Focus();
@@ -633,6 +643,26 @@ internal sealed class SmokeTest(MainWindow window, string? output)
         Editor.SetDocument(text);
         await WaitFor(() => Editor.MisspelledWords.Count > 0 && !Editor.SpellCheckBusy, 30000);
         Check("spell: an ignored word is no longer underlined", !Editor.MisspelledWords.Contains("teh") && Editor.MisspelledWords.Contains("sentense"), string.Join(", ", Editor.MisspelledWords));
+
+        // The right-click menu: with the caret in a misspelled word it gets suggestions, Ignore and Learn on top of the
+        // usual items; in a good word it gets nothing. (Learn Spelling is not invoked: it would change the user's dictionary.)
+        var menu = new Microsoft.UI.Xaml.Controls.MenuFlyout();
+        menu.Items.Add(new Microsoft.UI.Xaml.Controls.MenuFlyoutItem { Text = "Copy" });
+        Editor.Select(text.IndexOf("sentense", StringComparison.Ordinal) + 3, 0);
+        Editor.PrepareContextMenu(menu);
+        var labels = menu.Items.OfType<Microsoft.UI.Xaml.Controls.MenuFlyoutItem>().Select(i => i.Text).ToList();
+        Note("context menu: " + string.Join(" | ", labels));
+        Check("spell menu: suggestions, Ignore and Learn come first, the usual items stay", labels.Contains("sentence") && labels.Contains("Ignore Spelling")
+            && labels.Contains("Learn Spelling") && labels[^1] == "Copy", string.Join(" | ", labels));
+        var pick = menu.Items.OfType<Microsoft.UI.Xaml.Controls.MenuFlyoutItem>().First(i => i.Text == "sentence");
+        var peer = Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(pick);
+        (peer.GetPattern(Microsoft.UI.Xaml.Automation.Peers.PatternInterface.Invoke) as Microsoft.UI.Xaml.Automation.Provider.IInvokeProvider)?.Invoke();
+        Check("spell menu: choosing a suggestion replaces the word", Editor.Text == text.Replace("sentense", "sentence", StringComparison.Ordinal), Escape(Editor.Text));
+        Editor.Undo();
+        Check("spell menu: and it is one undo step", Editor.Text == text, Escape(Editor.Text));
+        Editor.Select(text.IndexOf("typo", StringComparison.Ordinal) + 1, 0);
+        Editor.PrepareContextMenu(menu);
+        Check("spell menu: a correct word adds nothing", menu.Items.Count == 1, menu.Items.Count.ToString(CultureInfo.InvariantCulture));
 
         window.Execute(Cmd.ToggleSpellCheck);
         await Wait(300);

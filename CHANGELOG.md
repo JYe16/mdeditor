@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Windows: **English spell checking, now as complete as on the Mac**, and on by default. Misspelled words get a red wavy
+  underline as you type, and the right-click menu offers suggestions, Ignore Spelling and Learn Spelling (Learn adds the
+  word to your Windows dictionary). Code blocks, inline code, front matter, URLs, HTML tags, link addresses and math are
+  never checked, and neither are file names, versions, identifiers and acronyms. Chinese text is never flagged. The word
+  you are typing is judged once you leave it. Edit ▸ Check Spelling While Typing turns it off. This replaces the 1.4.0
+  switch, which turned on the editor control's own checker (it underlined code and had no suggestions).
+  It uses the system's English spell checking; on a Windows without it the switch does nothing.
+
 ## 1.4.0
 
 - macOS: **English spell checking**. Misspelled English words get the usual red underline as you type, with the standard
