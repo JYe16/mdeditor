@@ -33,7 +33,8 @@ public partial class App : Application
         _startupFiles = files;
         IsSmokeTest = smoke;
         _smokeOutput = smokeOutput;
-        Settings = smoke ? new AppSettings() : AppSettings.Load(SettingsPath);
+        // The smoke test types into the editor and times it: no spell checker unless a check turns it on.
+        Settings = smoke ? new AppSettings { SpellCheck = false } : AppSettings.Load(SettingsPath);
 
         // An unpackaged app's default WebView2 data folder sits next to the exe, which may be read-only.
         Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", Path.Combine(DataDirectory, "WebView2"));

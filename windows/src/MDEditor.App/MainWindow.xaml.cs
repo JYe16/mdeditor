@@ -66,6 +66,7 @@ public sealed partial class MainWindow : Window
         Editor = new MarkdownEditor();
         Grid.SetColumn(Editor.Box, 0);
         EditorPane.Children.Insert(0, Editor.Box);
+        EditorPane.Children.Insert(1, Editor.SpellLayer);   // the underlines, drawn over the text
         SplitterHost.Children.Add(_splitter);
         _splitter.Dragged += OnSplitterDragged;
 
@@ -276,6 +277,7 @@ public sealed partial class MainWindow : Window
         var context = new MenuFlyout();
         foreach (var (text, command) in new[] { ("Undo", Cmd.Undo), ("Redo", Cmd.Redo), ("Cut", Cmd.Cut), ("Copy", Cmd.Copy), ("Paste", Cmd.Paste), ("Select All", Cmd.SelectAll) })
             context.Items.Add(Item(text, command));
+        context.Opening += (_, _) => Editor.PrepareContextMenu(context);
         Editor.Box.ContextFlyout = context;
     }
 
