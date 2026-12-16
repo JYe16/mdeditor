@@ -1,13 +1,13 @@
 #!/bin/bash
 # Builds a universal (Apple silicon + Intel) MDEditor.app into ./build
 #
-#   ./scripts/build.sh                 # version 1.4.1
-#   VERSION=1.4.1 ./scripts/build.sh
+#   ./scripts/build.sh                 # version 1.4.2
+#   VERSION=1.4.2 ./scripts/build.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 APP_NAME="MDEditor"
-VERSION="${VERSION:-1.4.1}"
+VERSION="${VERSION:-1.4.2}"
 BUILD="${BUILD:-$(date +%Y%m%d%H%M)}"
 APP="build/$APP_NAME.app"
 

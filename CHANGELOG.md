@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.2
 
 - Spell checking (macOS and Windows): two fixes found in review. A fenced code block that opens a list item
   (`- ```sh`, `1. ```sh`) is now recognised as code; before, its words were checked as prose and its closing fence was
