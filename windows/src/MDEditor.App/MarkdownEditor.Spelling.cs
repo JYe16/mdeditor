@@ -64,7 +64,7 @@ internal sealed partial class MarkdownEditor
     }
 
     /// <summary>The words currently underlined, for the smoke test.</summary>
-    public IReadOnlyList<string> MisspelledWords => [.. _misspelled.Select(m => _text.Substring(m.Start, m.Length))];
+    public IReadOnlyList<string> MisspelledWords => _misspelled.Select(m => _text.Substring(m.Start, m.Length)).ToList();
 
     /// <summary>True while a check is scheduled or running.</summary>
     public bool SpellCheckBusy => _spellTimer.IsEnabled || _spellRunning;
