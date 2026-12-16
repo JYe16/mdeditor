@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 - macOS: **English spell checking**. Misspelled English words get the usual red underline as you type, with the standard
   right-click menu (suggestions, Ignore Spelling, Learn Spelling). It knows Markdown: code blocks, inline code, front

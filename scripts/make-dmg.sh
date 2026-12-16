@@ -2,12 +2,12 @@
 # Packs build/MDEditor.app into a compressed, drag-to-install DMG: build/MDEditor-<version>.dmg
 #
 #   ./scripts/make-dmg.sh              # builds the app first if needed
-#   VERSION=1.3.0 ./scripts/make-dmg.sh
+#   VERSION=1.4.0 ./scripts/make-dmg.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 APP_NAME="MDEditor"
-VERSION="${VERSION:-1.3.0}"
+VERSION="${VERSION:-1.4.0}"
 APP="build/$APP_NAME.app"
 DMG="build/$APP_NAME-$VERSION.dmg"
 
