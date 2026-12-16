@@ -17,7 +17,7 @@ internal static class L
         ["File"] = "文件", ["Edit"] = "编辑", ["Format"] = "格式", ["View"] = "视图", ["Help"] = "帮助",
         ["New"] = "新建", ["Open…"] = "打开…", ["Save"] = "保存", ["Save As…"] = "另存为…",
         ["Export as PDF…"] = "导出为 PDF…", ["Print…"] = "打印…", ["Close"] = "关闭", ["Exit"] = "退出",
-        ["Auto Save"] = "自动保存",
+        ["Auto Save"] = "自动保存", ["Check Spelling While Typing"] = "键入时检查拼写",
         ["Undo"] = "撤销", ["Redo"] = "重做", ["Cut"] = "剪切", ["Copy"] = "复制", ["Paste"] = "粘贴", ["Select All"] = "全选",
         ["Find…"] = "查找…", ["Replace…"] = "替换…", ["Find Next"] = "查找下一个", ["Find Previous"] = "查找上一个",
         ["Find"] = "查找", ["Replace"] = "替换", ["Replace All"] = "全部替换",

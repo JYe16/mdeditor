@@ -40,6 +40,7 @@ public sealed partial class MainWindow : Window
     private bool _dialogOpen;
     private bool _closeConfirmed;
     private MenuFlyoutItem? _autoSaveItem;
+    private MenuFlyoutItem? _spellCheckItem;
     private readonly List<MenuFlyoutItem> _formatItems = new();
 
     private readonly SUBCLASSPROC _subclass;
@@ -105,6 +106,7 @@ public sealed partial class MainWindow : Window
         _viewMode = Settings.ViewMode;
         _appliedZoom = Settings.Zoom;
         Editor.SetZoom(Settings.Zoom);
+        Editor.SpellCheck = Settings.SpellCheck;
         ApplyMode(_viewMode, focusEditor: true);
         ApplyTheme();
         UpdateTitle();
@@ -236,6 +238,10 @@ public sealed partial class MainWindow : Window
         autoSave.Click += (_, _) => Execute(Cmd.ToggleAutoSave);
         _autoSaveItem = autoSave;
 
+        var spellCheck = new ToggleMenuFlyoutItem { Text = L.T("Check Spelling While Typing"), IsChecked = Settings.SpellCheck };
+        spellCheck.Click += (_, _) => Execute(Cmd.ToggleSpellCheck);
+        _spellCheckItem = spellCheck;
+
         Menu.Items.Add(Bar("File",
             Item("New", Cmd.New), Item("Open…", Cmd.Open), Item("Save", Cmd.Save), Item("Save As…", Cmd.SaveAs), autoSave, Separator(),
             Item("Export as PDF…", Cmd.ExportPdf), Item("Print…", Cmd.Print), Separator(),
@@ -243,7 +249,8 @@ public sealed partial class MainWindow : Window
         Menu.Items.Add(Bar("Edit",
             Item("Undo", Cmd.Undo), Item("Redo", Cmd.Redo), Separator(),
             Item("Cut", Cmd.Cut), Item("Copy", Cmd.Copy), Item("Paste", Cmd.Paste), Item("Select All", Cmd.SelectAll), Separator(),
-            Item("Find…", Cmd.Find), Item("Replace…", Cmd.Replace), Item("Find Next", Cmd.FindNext), Item("Find Previous", Cmd.FindPrevious)));
+            Item("Find…", Cmd.Find), Item("Replace…", Cmd.Replace), Item("Find Next", Cmd.FindNext), Item("Find Previous", Cmd.FindPrevious), Separator(),
+            spellCheck));
 
         var format = new (string, Cmd)[]
         {
@@ -321,6 +328,10 @@ public sealed partial class MainWindow : Window
                 Settings.AutoSave = !Settings.AutoSave;
                 if (_autoSaveItem is ToggleMenuFlyoutItem toggle) toggle.IsChecked = Settings.AutoSave;
                 App.Instance!.SaveSettings();
+                break;
+            case Cmd.ToggleSpellCheck:
+                Settings.SpellCheck = !Settings.SpellCheck;
+                App.Instance!.BroadcastSettingsChanged();   // every window follows, and the choice is saved
                 break;
             case Cmd.Undo: Editor.Undo(); break;
             case Cmd.Redo: Editor.Redo(); break;
@@ -422,6 +433,8 @@ public sealed partial class MainWindow : Window
             Preview.SetZoom(Settings.Zoom);
         }
         if (_autoSaveItem is ToggleMenuFlyoutItem toggle) toggle.IsChecked = Settings.AutoSave;
+        Editor.SpellCheck = Settings.SpellCheck;
+        if (_spellCheckItem is ToggleMenuFlyoutItem spell) spell.IsChecked = Settings.SpellCheck;
     }
 
     private void ApplyMode(string mode, bool focusEditor)

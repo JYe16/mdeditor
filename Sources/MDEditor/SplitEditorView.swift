@@ -55,6 +55,7 @@ struct SplitEditorView: NSViewRepresentable {
     var fileURL: URL?
     var mode: ViewMode
     var zoom: Double
+    var spellCheck: Bool
 
     static let baseFontSize: CGFloat = 14
 
@@ -97,6 +98,8 @@ struct SplitEditorView: NSViewRepresentable {
 
         private var lineStarts: [Int] = [0]
         private var lineStartsValid = false
+        /// Which parts of the text are not prose (see SpellScope); rebuilt on demand after every change.
+        private var spellScope: SpellScope?
 
         // File edited by another program (see "External changes" below)
         private var watcher: FileWatcher?
@@ -143,7 +146,10 @@ struct SplitEditorView: NSViewRepresentable {
             tv.isAutomaticLinkDetectionEnabled = false
             tv.isAutomaticDataDetectionEnabled = false
             tv.smartInsertDeleteEnabled = false
-            tv.isContinuousSpellCheckingEnabled = false
+            // Misspelled English words get the usual red underline. Never auto-correct: this is a source editor.
+            SpellSettings.useEnglish()
+            tv.isContinuousSpellCheckingEnabled = SpellSettings.enabled
+            tv.isGrammarCheckingEnabled = false
             tv.textContainerInset = NSSize(width: 18, height: 16)
             tv.backgroundColor = .textBackgroundColor
             tv.insertionPointColor = .controlAccentColor
@@ -246,6 +252,15 @@ struct SplitEditorView: NSViewRepresentable {
                 rehighlight()
             }
 
+            if textView.isContinuousSpellCheckingEnabled != parent.spellCheck {
+                textView.isContinuousSpellCheckingEnabled = parent.spellCheck
+                // Turning it on only affects what is typed from now on; underline what is already there too.
+                if parent.spellCheck {
+                    let all = NSRange(location: 0, length: (textView.string as NSString).length)
+                    textView.checkText(in: all, types: NSTextCheckingResult.CheckingType.spelling.rawValue, options: [:])
+                }
+            }
+
             // Text changed from outside (revert, reopen, undo of a file-level change…)
             if !textView.hasMarkedText(), textView.string != parent.text {
                 setEditorText(parent.text)
@@ -266,6 +281,7 @@ struct SplitEditorView: NSViewRepresentable {
             let length = (text as NSString).length
             textView.setSelectedRange(NSRange(location: min(selection.location, length), length: 0))
             lineStartsValid = false
+            spellScope = nil
             rehighlight()
             // The undo history refers to the old text; replaying it over the new text would garble the document.
             textView.undoManager?.removeAllActions()
@@ -412,12 +428,24 @@ struct SplitEditorView: NSViewRepresentable {
 
         func textDidChange(_ notification: Notification) {
             lineStartsValid = false
+            spellScope = nil
             // While an input method is composing (pinyin, kana…) leave the text alone.
             guard !textView.hasMarkedText() else { return }
             rehighlight()
             let s = textView.string
             if parent.text != s { parent.text = s }
             scheduleRender()
+        }
+
+        /// The system checker knows nothing about Markdown: keep its underline off code, URLs, HTML tags and math, and off
+        /// "words" that are really file names, versions or addresses.
+        func textView(_ textView: NSTextView, shouldSetSpellingState value: Int, range affectedCharRange: NSRange) -> Int {
+            guard value != 0 else { return value }
+            let ns = textView.string as NSString
+            guard NSMaxRange(affectedCharRange) <= ns.length,
+                  SpellScope.isEnglishLooking(ns.substring(with: affectedCharRange)) else { return 0 }
+            if spellScope == nil { spellScope = SpellScope(text: textView.string) }
+            return spellScope?.skips(affectedCharRange) == true ? 0 : value
         }
 
         // MARK: Scroll sync (by source line)

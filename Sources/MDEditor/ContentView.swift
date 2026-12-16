@@ -6,10 +6,11 @@ struct ContentView: View {
 
     @AppStorage("viewMode") private var mode: ViewMode = .split
     @AppStorage("zoom") private var zoom: Double = 1.0
+    @AppStorage(SpellSettings.key) private var spellCheck = true
 
     var body: some View {
         VStack(spacing: 0) {
-            SplitEditorView(text: $document.text, fileURL: fileURL, mode: mode, zoom: zoom)
+            SplitEditorView(text: $document.text, fileURL: fileURL, mode: mode, zoom: zoom, spellCheck: spellCheck)
             Divider()
             StatusBar(text: document.text)
         }

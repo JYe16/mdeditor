@@ -419,6 +419,8 @@ test('search: the new topics are found by what people would type, in either lang
     if (!hits.length || (hits[0] !== id && !(q === 'swift' && ['code-sample-app', 'code-languages'].includes(hits[0])))) fail(`${q}: got ${JSON.stringify(hits.slice(0, 4))}, want ${id} first`);
   }
   for (const id of ['link-mail', 'autolink']) if (!ids('mailto').includes(id)) fail(`mailto should find ${id}`);
+  eq(ids('spell')[0], 'tip-spelling', 'spell');
+  eq(ids('拼写')[0], 'tip-spelling', '拼写');
   for (const q of ['\\frac', '\\alpha', '\\begin{pmatrix}']) if (!ids(q).length) fail(`${q}: TeX commands should be searchable`);
   if (!ids('\\alpha').includes('math-greek')) fail('\\alpha should find the Greek letters');
   for (const id of ['details', 'details-open', 'tpl-faq', 'pit-html-markdown']) if (!ids('details').includes(id)) fail(`details should find ${id}`);

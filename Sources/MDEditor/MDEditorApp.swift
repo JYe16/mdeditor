@@ -66,6 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct AppCommands: Commands {
     @AppStorage("viewMode") private var mode: ViewMode = .split
     @AppStorage("zoom") private var zoom: Double = 1.0
+    @AppStorage(SpellSettings.key) private var spellCheck = true
 
     private func send(_ action: Selector) {
         NSApp.sendAction(action, to: nil, from: nil)
@@ -101,6 +102,9 @@ struct AppCommands: Commands {
                 Button("Use Selection for Find") { find(.setSearchString) }
                     .keyboardShortcut("e", modifiers: .command)
             }
+            Divider()
+            // The stock Spelling and Grammar submenu is not in a SwiftUI app's Edit menu. Underlines are English only.
+            Toggle("Check Spelling While Typing", isOn: $spellCheck)
         }
 
         CommandGroup(before: .toolbar) {

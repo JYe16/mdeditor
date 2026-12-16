@@ -41,6 +41,14 @@ internal sealed class MarkdownEditor
     public bool CanUndo => _undo.CanUndo;
     public bool CanRedo => _undo.CanRedo;
 
+    /// <summary>The system spell checker's red underline. It checks all text (Markdown syntax and code get no special treatment),
+    /// and the editor's own context menu has no suggestions.</summary>
+    public bool SpellCheck
+    {
+        get => Box.IsSpellCheckEnabled;
+        set => Box.IsSpellCheckEnabled = value;
+    }
+
     private RichEditTextDocument Doc => Box.Document;
 
     private readonly UndoStack _undo = new();
