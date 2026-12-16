@@ -349,8 +349,8 @@ Colours (Mac uses system colours; use these as a start and **tune for ≥ 4.5:1 
 | body text | theme primary text | theme primary text |
 
 Editor font: monospace (`Cascadia Mono`, fallback `Consolas`) 14 DIP × zoom, extra line spacing ≈ 0.32 × font size,
-content padding ≈ 18 DIP horizontal / 16 DIP vertical, caret in the accent colour, spell check / text prediction /
-autocorrect **off**, wrapping **on**.
+content padding ≈ 18 DIP horizontal / 16 DIP vertical, caret in the accent colour, text prediction / autocorrect
+**off**, wrapping **on**. Spell checking is done by the app, not by the control (see `docs/spell-checking.md`).
 
 ### 6.5 Scroll sync (authoritative: `SplitEditorView.swift` §"Scroll sync" and `app.js` §"scroll sync")
 
@@ -465,7 +465,7 @@ in `windows/docs/editor-decision.md` before building the rest.
 **Preferred candidate: `RichEditBox` used as a plain-text editor** with character formatting for colouring. Hints (verify each):
 
 * Disable rich features: `DisabledFormattingAccelerators = All` (otherwise Ctrl+B/I/U apply rich formatting),
-  `IsSpellCheckEnabled=false`, `IsTextPredictionEnabled=false`, `TextWrapping=Wrap`, `ClipboardCopyFormat=PlainText`; intercept
+  `IsSpellCheckEnabled=false` (the app draws its own spelling underlines, `docs/spell-checking.md`), `IsTextPredictionEnabled=false`, `TextWrapping=Wrap`, `ClipboardCopyFormat=PlainText`; intercept
   paste (`Paste` event) and insert plain text; intercept Tab/Enter in `PreviewKeyDown`.
 * Text access via `Document.GetText/SetText`; the control uses **`\r` as paragraph separator** (look at `TextGetOptions`
   such as `UseLf`/`UseCrlf` and verify offsets). Convert at the boundary so the rest of the app only sees `\n`.
