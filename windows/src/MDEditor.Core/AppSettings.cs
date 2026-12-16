@@ -12,9 +12,8 @@ public sealed class AppSettings
     public string ViewMode { get; set; } = "split";
     public double Zoom { get; set; } = 1.0;
     public bool AutoSave { get; set; }
-    /// <summary>Underline misspelled words while typing (the system spell checker). Off by default on Windows: the control
-    /// checks code and URLs too, and its context menu is replaced, so there is no suggestion menu yet.</summary>
-    public bool SpellCheck { get; set; }
+    /// <summary>Underline misspelled English words while typing (the system spell checker). On unless the user turned it off.</summary>
+    public bool SpellCheck { get; set; } = true;
     public int? WindowX { get; set; }
     public int? WindowY { get; set; }
     public int? WindowWidth { get; set; }

@@ -21,7 +21,7 @@ namespace MDEditor;
 /// The rest of the app only ever sees text with '\n' line endings; RichEdit's '\r' stays in here.
 /// History is kept in <see cref="UndoStack"/>, because RichEdit would otherwise record every colour change.
 /// </summary>
-internal sealed class MarkdownEditor
+internal sealed partial class MarkdownEditor
 {
     private const double BaseFontSizeDip = 14;
     private const double LineHeightRatio = 1.62;
@@ -40,14 +40,6 @@ internal sealed class MarkdownEditor
     public bool IsComposing => _composing;
     public bool CanUndo => _undo.CanUndo;
     public bool CanRedo => _undo.CanRedo;
-
-    /// <summary>The system spell checker's red underline. It checks all text (Markdown syntax and code get no special treatment),
-    /// and the editor's own context menu has no suggestions.</summary>
-    public bool SpellCheck
-    {
-        get => Box.IsSpellCheckEnabled;
-        set => Box.IsSpellCheckEnabled = value;
-    }
 
     private RichEditTextDocument Doc => Box.Document;
 
@@ -121,6 +113,7 @@ internal sealed class MarkdownEditor
         _highlightTimer.Tick += (_, _) => { _highlightTimer.Stop(); StartTokenize(); };
         SetTheme(dark: false);
         ApplyBaseFormatting();
+        InitSpelling();
     }
 
     // ---- Control <-> model boundary ----------------------------------------------------------
@@ -167,6 +160,7 @@ internal sealed class MarkdownEditor
         ApplyBaseFormatting();
         _lineIndex = null;
         StartTokenize();
+        SpellDocumentReplaced();
         TextEdited?.Invoke();
     }
 
@@ -210,6 +204,7 @@ internal sealed class MarkdownEditor
     {
         if (_composing) return;
         if (_expectedCaret >= 0 && Doc.Selection.EndPosition != _expectedCaret) _undo.BreakCoalescing();
+        if (_spellOn) QueueSquiggles();
     }
 
     private void Commit(string updated, int offset, int removed, int inserted)
@@ -219,6 +214,7 @@ internal sealed class MarkdownEditor
         _lineIndex = null;
         _highlightTimer.Stop();
         _highlightTimer.Start();
+        SpellTextChanged(offset, removed, inserted);
         TextEdited?.Invoke();
     }
 
@@ -387,6 +383,7 @@ internal sealed class MarkdownEditor
     public void SetTheme(bool dark)
     {
         _darkTheme = dark;
+        SetSquiggleColor(dark);
         bool highContrast = new AccessibilitySettings().HighContrast;
         Color text = dark ? Color.FromArgb(255, 0xE6, 0xE6, 0xE6) : Color.FromArgb(255, 0x1F, 0x1F, 0x1F);
         // Mac system colours tuned for at least 4.5:1 on the editor background (HANDOFF §6.4).
@@ -406,6 +403,7 @@ internal sealed class MarkdownEditor
         Box.FontSize = BaseFontSizeDip * zoom;
         ApplyBaseFormatting();
         ResetStyles();
+        QueueSquiggles();
     }
 
     private float FontSizePoints => (float)(BaseFontSizeDip * _zoom * 0.75);
@@ -553,6 +551,7 @@ internal sealed class MarkdownEditor
         Scroller.ViewChanged += (_, _) =>
         {
             SchedulePump();
+            if (_spellOn) RenderSquiggles();
             Scrolled?.Invoke();
         };
     }

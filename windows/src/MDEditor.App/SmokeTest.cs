@@ -71,7 +71,7 @@ internal sealed class SmokeTest(MainWindow window, string? output)
         await JumpSampleDocument();
         await FindReplace();
         await Pdf();
-        SpellChecking();
+        await SpellChecking();
         await CheatSheet();
         await FileRoundTrip();
     }
@@ -569,15 +569,74 @@ internal sealed class SmokeTest(MainWindow window, string? output)
         window.Execute(Cmd.ViewSplit);
     }
 
-    /// <summary>Edit > Check Spelling While Typing reaches the editor control and the saved setting. (Whether the control
-    /// then draws the underline is the system's business, and not something a headless run can see.)</summary>
-    private void SpellChecking()
+    /// <summary>
+    /// Spell checking end to end with the real system checker: the Edit menu switch, which words get underlined (typos
+    /// in prose, not code, URLs, tags or identifiers), suggestions, Ignore, live updates while typing, and the drawn
+    /// underlines. Skipped, with a note, on a machine that has no English spell checking.
+    /// </summary>
+    private async Task SpellChecking()
     {
-        Check("spell check is off by default", !Editor.SpellCheck && !Editor.Box.IsSpellCheckEnabled);
+        Check("spell check is off while testing", !Editor.SpellCheck);
         window.Execute(Cmd.ToggleSpellCheck);
-        Check("the menu command turns spell checking on", Editor.SpellCheck && Editor.Box.IsSpellCheckEnabled && App.Instance!.Settings.SpellCheck);
+        Check("the menu command turns spell checking on", Editor.SpellCheck && App.Instance!.Settings.SpellCheck);
         window.Execute(Cmd.ToggleSpellCheck);
         Check("and off again", !Editor.SpellCheck && !App.Instance!.Settings.SpellCheck);
+
+        var service = SpellService.Shared;
+        await WaitFor(() => service.Ready.IsCompleted, 30000);
+        bool ready = service.Ready.IsCompletedSuccessfully && service.Ready.Result;
+        Note(ready ? $"spell checker ready: {service.LanguageTag}" : $"no spell checker on this machine: {service.Problem}");
+        if (!ready) return;
+
+        string text = string.Join("\n",
+            "# Spell cheking sample", "",
+            "This sentense has a typo and teh wrong word. 这是一段中文 with mispeled English.", "",
+            "Press <kbd>Enter</kbd>, run `inlinecode` and read https://example.com/pathh now.", "",
+            "```swift", "let notaword = 1", "```", "",
+            "Names like viewDidLoad, snake_case_name and readme.md are fine.", "");
+        Editor.SetDocument(text);
+        Editor.Select(text.Length, 0);
+
+        window.Execute(Cmd.ToggleSpellCheck);
+        await WaitFor(() => Editor.MisspelledWords.Count > 0 && !Editor.SpellCheckBusy, 30000);
+        var words = Editor.MisspelledWords;
+        Note("underlined: " + string.Join(", ", words));
+        foreach (string typo in new[] { "cheking", "sentense", "teh", "mispeled" })
+            Check($"spell: \"{typo}\" is underlined", words.Contains(typo));
+        foreach (string fine in new[] { "kbd", "inlinecode", "pathh", "notaword", "viewDidLoad", "snake", "readme", "typo", "wrong" })
+            Check($"spell: \"{fine}\" is left alone", !words.Contains(fine));
+
+        var suggestions = await service.SuggestAsync("sentense");
+        Check("spell: suggestions include the right word", suggestions.Contains("sentence"), string.Join(", ", suggestions));
+
+        await Wait(300);
+        Editor.RenderSquigglesForTest();
+        Check("spell: the underlines are drawn", Editor.VisibleSquigglesForTest() >= 4, Editor.VisibleSquigglesForTest().ToString(CultureInfo.InvariantCulture));
+        int at = text.IndexOf("cheking", StringComparison.Ordinal);
+        var word = Editor.RangeRectForTest(at, "cheking".Length);
+        var wave = Editor.FirstSquiggleForTest();
+        Note($"\"cheking\" occupies {word}; the first underline starts at {wave}");
+        Check("spell: the underline sits on the word's line", wave is { } w && w.Y >= word.Y && w.Y <= word.Bottom + 1, $"{wave} vs {word}");
+        Check("spell: the underline starts at the word", wave is { } w2 && Math.Abs(w2.X - word.X) < 2, $"{wave} vs {word}");
+        if (output is not null) await window.CaptureForTestAsync($"{output}.spell.png");
+
+        // Typing: a new word is judged once the caret has moved on.
+        Editor.Focus();
+        Editor.TypeForTest("newwrd ");
+        Editor.FlushForTest();
+        await WaitFor(() => Editor.MisspelledWords.Contains("newwrd") && !Editor.SpellCheckBusy, 30000);
+        Check("spell: a word typed with a typo is underlined after the space", Editor.MisspelledWords.Contains("newwrd"), string.Join(", ", Editor.MisspelledWords));
+
+        // Ignore Spelling: that word is accepted from now on, the others are not.
+        await service.IgnoreAsync("teh");
+        Editor.SetDocument(text);
+        await WaitFor(() => Editor.MisspelledWords.Count > 0 && !Editor.SpellCheckBusy, 30000);
+        Check("spell: an ignored word is no longer underlined", !Editor.MisspelledWords.Contains("teh") && Editor.MisspelledWords.Contains("sentense"), string.Join(", ", Editor.MisspelledWords));
+
+        window.Execute(Cmd.ToggleSpellCheck);
+        await Wait(300);
+        Check("spell: switching it off removes every underline", Editor.MisspelledWords.Count == 0 && Editor.VisibleSquigglesForTest() == 0);
+        Editor.SetDocument("");
     }
 
     /// <summary>The Markdown cheat sheet: opens from the command (Help menu / F1), lists everything, searches, closes.</summary>
