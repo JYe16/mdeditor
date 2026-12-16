@@ -576,6 +576,7 @@ internal sealed class SmokeTest(MainWindow window, string? output)
     /// </summary>
     private async Task SpellChecking()
     {
+        window.HideFindForTest();   // the find bar is left open by the find test, over the first lines
         Check("spell check is off while testing", !Editor.SpellCheck);
         window.Execute(Cmd.ToggleSpellCheck);
         Check("the menu command turns spell checking on", Editor.SpellCheck && App.Instance!.Settings.SpellCheck);

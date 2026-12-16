@@ -142,7 +142,8 @@ internal sealed partial class MarkdownEditor
         {
             int top = OffsetAtViewportY(0);
             int bottom = OffsetAtViewportY(scroller.ViewportHeight);
-            double dx = scroller.HorizontalOffset, dy = scroller.VerticalOffset;
+            // The control's rectangles start at the text, inside the padding; the canvas starts at the control.
+            double dx = scroller.HorizontalOffset - Box.Padding.Left, dy = scroller.VerticalOffset - Box.Padding.Top;
             double lineHeight = BaseFontSizeDip * _zoom * LineHeightRatio;
             var (caretStart, caretLength) = Selection;
             // The word being typed is not judged until the caret leaves it, as in a word processor.
@@ -205,7 +206,8 @@ internal sealed partial class MarkdownEditor
         int at;
         if (_contextPoint is { } p && Scroller is { } scroller)
         {
-            var range = Doc.GetRangeFromPoint(new Point(p.X + scroller.HorizontalOffset, p.Y + scroller.VerticalOffset), PointOptions.ClientCoordinates);
+            var range = Doc.GetRangeFromPoint(
+                new Point(p.X + scroller.HorizontalOffset - Box.Padding.Left, p.Y + scroller.VerticalOffset - Box.Padding.Top), PointOptions.ClientCoordinates);
             at = range.StartPosition;
         }
         else
@@ -281,7 +283,7 @@ internal sealed partial class MarkdownEditor
     public Rect RangeRectForTest(int start, int length)
     {
         Doc.GetRange(start, start + length).GetRect(PointOptions.ClientCoordinates, out Rect rect, out _);
-        return new Rect(rect.X - (Scroller?.HorizontalOffset ?? 0), rect.Y - (Scroller?.VerticalOffset ?? 0), rect.Width, rect.Height);
+        return new Rect(rect.X - (Scroller?.HorizontalOffset ?? 0) + Box.Padding.Left, rect.Y - (Scroller?.VerticalOffset ?? 0) + Box.Padding.Top, rect.Width, rect.Height);
     }
 
     public int VisibleSquigglesForTest() => _squiggles.Count(s => s.Visibility == Visibility.Visible);

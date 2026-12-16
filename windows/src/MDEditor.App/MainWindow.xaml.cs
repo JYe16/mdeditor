@@ -622,6 +622,8 @@ public sealed partial class MainWindow : Window
 
     internal int FindHitCountForTest => _findHits.Count;
 
+    internal void HideFindForTest() => HideFind();
+
     internal void SetThemeForTest(ElementTheme theme) => Root.RequestedTheme = theme;
 
     internal void SetZoomForTest(double zoom) => SetZoom(zoom);
