@@ -4,7 +4,7 @@ namespace MDEditor;
 
 internal enum Cmd
 {
-    New, Open, Save, SaveAs, ExportPdf, Print, CloseWindow, Exit, ToggleAutoSave,
+    New, Open, Save, SaveAs, ExportPdf, Print, CloseWindow, Exit, ToggleAutoSave, ToggleSpellCheck,
     Undo, Redo, Cut, Copy, Paste, SelectAll, Find, Replace, FindNext, FindPrevious,
     Bold, Italic, Strike, InlineCode, Link, Heading1, Heading2, Heading3, Quote, Bullet, Task, CodeBlock,
     ViewEditor, ViewSplit, ViewPreview, ZoomIn, ZoomOut, ZoomReset,

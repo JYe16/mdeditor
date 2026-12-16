@@ -71,6 +71,7 @@ internal sealed class SmokeTest(MainWindow window, string? output)
         await JumpSampleDocument();
         await FindReplace();
         await Pdf();
+        SpellChecking();
         await CheatSheet();
         await FileRoundTrip();
     }
@@ -566,6 +567,17 @@ internal sealed class SmokeTest(MainWindow window, string? output)
         Check("PDF export works with the preview hidden", ok && size > 1000, $"{size} bytes");
         if (File.Exists(pdf)) File.Delete(pdf);
         window.Execute(Cmd.ViewSplit);
+    }
+
+    /// <summary>Edit > Check Spelling While Typing reaches the editor control and the saved setting. (Whether the control
+    /// then draws the underline is the system's business, and not something a headless run can see.)</summary>
+    private void SpellChecking()
+    {
+        Check("spell check is off by default", !Editor.SpellCheck && !Editor.Box.IsSpellCheckEnabled);
+        window.Execute(Cmd.ToggleSpellCheck);
+        Check("the menu command turns spell checking on", Editor.SpellCheck && Editor.Box.IsSpellCheckEnabled && App.Instance!.Settings.SpellCheck);
+        window.Execute(Cmd.ToggleSpellCheck);
+        Check("and off again", !Editor.SpellCheck && !App.Instance!.Settings.SpellCheck);
     }
 
     /// <summary>The Markdown cheat sheet: opens from the command (Help menu / F1), lists everything, searches, closes.</summary>

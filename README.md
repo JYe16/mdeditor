@@ -82,6 +82,7 @@ Download `MDEditor-<version>-win-x64-setup.exe` (or `win-arm64`) from [Releases]
 - Return continues lists, task lists and quotes; Return on an empty item ends them
 - Tab and Shift+Tab indent lists and selected lines
 - Find and replace, zoom, word count and reading time
+- English spell checking: misspelled words get a red underline as you type, with the usual right-click suggestions. Code, front matter, URLs, HTML tags, link addresses and math are skipped, and Chinese text is never flagged. Edit ▸ Check Spelling While Typing turns it off. On Windows it is off by default (see the changelog)
 
 **Preview**
 - GitHub-flavoured Markdown: tables, task lists, strikethrough, autolinks and `> [!NOTE]` alerts

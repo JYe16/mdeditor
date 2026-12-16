@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- macOS: **English spell checking**. Misspelled English words get the usual red underline as you type, with the standard
+  right-click menu (suggestions, Ignore Spelling, Learn Spelling). It knows Markdown: code blocks, inline code, front
+  matter, HTML tags, URLs, link addresses and math are never checked, and neither are file names, versions or
+  addresses that the system checker would report as one odd "word". Chinese text is never flagged, and the checker
+  stays on English even in a paragraph that mixes both. Edit ▸ Check Spelling While Typing turns it off; the choice is
+  remembered. Nothing is ever auto-corrected.
+- Windows: Edit ▸ Check Spelling While Typing turns on the system spell checker of the editor control. It is **off by
+  default**: it checks every word, code included, and the editor's context menu has no suggestions yet.
+- Cheat sheet: a tip about spell checking.
+
 ## 1.3.0
 
 - macOS and Windows: the **Markdown cheat sheet** grew from about 75 to about 200 entries.

@@ -18,6 +18,7 @@
 "Find Next" = "查找下一个";
 "Find Previous" = "查找上一个";
 "Use Selection for Find" = "使用所选内容查找";
+"Check Spelling While Typing" = "键入时检查拼写";
 
 /* 格式菜单 */
 "Format" = "格式";

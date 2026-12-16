@@ -26,6 +26,15 @@ final class MarkdownTextView: NSTextView {
         }
     }
 
+    // MARK: - Spell checking
+
+    /// Edit ▸ Spelling and Grammar ▸ Check Spelling While Typing: remember the choice for the next launch and the next
+    /// window.
+    override func toggleContinuousSpellChecking(_ sender: Any?) {
+        super.toggleContinuousSpellChecking(sender)
+        SpellSettings.enabled = isContinuousSpellCheckingEnabled
+    }
+
     // MARK: - Enter: continue lists and quotes
 
     private static let listRegex = try! NSRegularExpression(
