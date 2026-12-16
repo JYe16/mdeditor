@@ -196,7 +196,7 @@ internal sealed partial class MarkdownEditor
     }
 
     /// <summary>How far above the bottom of the line box the wave sits (DIP at 100%).</summary>
-    private const double SquiggleLift = 2;
+    private const double SquiggleLift = 0;
 
     // ---- Right-click menu --------------------------------------------------------------------
 
