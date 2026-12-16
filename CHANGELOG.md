@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.1
 
 - Windows: **English spell checking, now as complete as on the Mac**, and on by default. Misspelled words get a red wavy
   underline as you type, and the right-click menu offers suggestions, Ignore Spelling and Learn Spelling (Learn adds the
